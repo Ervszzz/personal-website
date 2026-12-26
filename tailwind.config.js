@@ -19,6 +19,7 @@ export default {
         "accent-ink": token("accent-ink"),
         ok: token("ok"),
         warn: token("warn"),
+        down: token("down"),
       },
       fontFamily: {
         sans: ["Schibsted Grotesk", "system-ui", "sans-serif"],

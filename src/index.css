@@ -13,6 +13,7 @@
   --c-accent-ink: 255 255 255;
   --c-ok: 31 140 78;
   --c-warn: 178 106 0;
+  --c-down: 192 45 45;
   color-scheme: light;
 }
 
@@ -26,6 +27,7 @@
   --c-accent-ink: 13 20 24;
   --c-ok: 62 207 142;
   --c-warn: 242 179 61;
+  --c-down: 248 113 113;
   color-scheme: dark;
 }
 

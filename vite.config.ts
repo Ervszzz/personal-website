@@ -93,5 +93,6 @@ export default defineConfig({
     assetsDir: "assets",
     emptyOutDir: true,
     sourcemap: false,
+    chunkSizeWarningLimit: 600, // Three.js, in its own chunk that loads on demand
   },
 });
