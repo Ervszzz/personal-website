@@ -18,7 +18,7 @@ const Hero = () => {
               Ervin Fernandez
             </h1>
 
-            <p className="mt-6 max-w-2xl text-xl sm:text-2xl leading-snug text-muted [text-wrap:pretty]">
+            <p className="mt-6 max-w-2xl text-xl sm:text-2xl leading-snug text-muted">
               Site reliability engineer at Zendesk. I work incidents, review
               deployments, and build tools that make{" "}
               <span className="whitespace-nowrap">on-call</span> calmer.

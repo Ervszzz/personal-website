@@ -22,8 +22,8 @@ export default {
         down: token("down"),
       },
       fontFamily: {
-        sans: ["Schibsted Grotesk", "system-ui", "sans-serif"],
-        mono: ["Martian Mono", "ui-monospace", "monospace"],
+        sans: ["Schibsted Grotesk", "Sans Fallback", "Sans Fallback Android", "system-ui", "sans-serif"],
+        mono: ["Martian Mono", "Mono Fallback", "ui-monospace", "monospace"],
       },
       maxWidth: {
         page: "72rem",

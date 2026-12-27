@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 // Status-page style "uptime" bar: one bar per month since the first role.
 // Months are 0-indexed (Jan = 0). `end: null` means the role is current.
@@ -29,7 +29,7 @@ interface Segment {
 }
 
 const CareerUptime = () => {
-  const [hovered, setHovered] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
 
   const { months, segments } = useMemo(() => {
     const now = new Date();
@@ -49,9 +49,33 @@ const CareerUptime = () => {
 
   const current = ROLES[ROLES.length - 1];
   const readout =
-    hovered === null
+    selected === null
       ? `Now: ${current.title} at ${current.company}`
-      : `${monthName(hovered)}: ${months[hovered] ? `${months[hovered]!.title}, ${months[hovered]!.company}` : "Between roles"}`;
+      : `${monthName(selected)}: ${months[selected] ? `${months[selected]!.title}, ${months[selected]!.company}` : "Between roles"}`;
+
+  const pick = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const i = Math.floor(((e.clientX - box.left) / box.width) * months.length);
+    setSelected(Math.max(0, Math.min(months.length - 1, i)));
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    const last = months.length - 1;
+    const now = selected ?? last;
+    const next = {
+      ArrowLeft: now - 1,
+      ArrowDown: now - 1,
+      ArrowRight: now + 1,
+      ArrowUp: now + 1,
+      PageDown: now - 12,
+      PageUp: now + 12,
+      Home: 0,
+      End: last,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setSelected(Math.max(0, Math.min(last, next)));
+  };
 
   const columns = { gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))` };
 
@@ -62,25 +86,47 @@ const CareerUptime = () => {
         <span className="font-mono text-xs text-muted">{monthName(0)} – today</span>
       </div>
 
-      <div className="grid gap-[2px] sm:gap-[3px] h-10 sm:h-12" style={columns} onMouseLeave={() => setHovered(null)} aria-hidden="true">
+      {/* One slider rather than a stop per month: arrow keys, mouse and touch all pick a month */}
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Career timeline, by month"
+        aria-valuemin={0}
+        aria-valuemax={months.length - 1}
+        aria-valuenow={selected ?? months.length - 1}
+        aria-valuetext={readout}
+        onKeyDown={onKeyDown}
+        onBlur={() => setSelected(null)}
+        onPointerDown={pick}
+        onPointerMove={pick}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setSelected(null)}
+        className="grid h-11 cursor-pointer touch-pan-y gap-[2px] rounded-sm sm:h-12 sm:gap-[3px]"
+        style={columns}
+      >
         {months.map((role, i) => (
           <div
             key={i}
-            onMouseEnter={() => setHovered(i)}
             className={`uptime-bar rounded-[2px] ${
-              hovered === i ? "bg-ink" : role ? "bg-accent" : "bg-line"
+              selected === i ? "bg-ink" : role ? "bg-accent" : "bg-line"
             }`}
             style={{ animationDelay: `${i * 12}ms` }}
           />
         ))}
       </div>
 
-      {/* Employer spans under the bars */}
-      <div className="grid mt-2" style={columns} aria-hidden="true">
+      {/* Employer spans under the bars. Phones get a list, since the labels don't fit */}
+      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted sm:hidden" aria-hidden="true">
+        {ROLES.map((r) => (
+          <li key={r.label}>
+            <span className="text-ink">{r.label}</span> {r.start[0]}–{r.end ? r.end[0] : "now"}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 hidden sm:grid" style={columns} aria-hidden="true">
         {segments.map((s) => (
           <div
             key={s.start}
-            className="border-l border-line pl-1.5 pt-1 text-[11px] sm:text-xs text-muted truncate"
+            className="border-l border-line pl-1.5 pt-1 text-xs text-muted truncate"
             style={{ gridColumn: `${s.start + 1} / span ${s.length}` }}
           >
             {s.role?.label ?? ""}

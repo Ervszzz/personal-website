@@ -64,6 +64,7 @@ const SERVICES: [Service, string][] = [
 
 const FONT = '"Schibsted Grotesk", system-ui, sans-serif';
 const PACKETS = 11;
+const BLOCKED_AT = 0.86; // how far down from the satellite traffic gets in an outage
 const MAX_YAW = 0.28;
 
 const token = (name: string) => {
@@ -312,6 +313,8 @@ export async function createHomelabScene({ canvas, labels, reducedMotion, onLost
   let shown: string[] = []; // messages that have reached the phone
   let queue: string[] = [];
   let flow = 0;
+  let gapStart = 3; // stretch of the path with no traffic on it, after a cut
+  let gapEnd = 3;
   let courierT = 0;
   let buzz = 0;
   let dishTilt = 1;
@@ -472,15 +475,31 @@ export async function createHomelabScene({ canvas, labels, reducedMotion, onLost
     });
 
     // Traffic stops at the first hop that doesn't answer
-    const limit = online ? 3 : dishUp ? 2.12 : 1.98;
-    if (!reducedMotion) flow = (flow + dt * 0.56) % 3;
+    // Internet traffic comes down from the satellite: `q` runs from 0 there to 3
+    // at the Mac Mini. In an outage it stops short of the dish and what had already
+    // passed drains away; afterwards it refills from the dish.
+    const step = reducedMotion ? 0 : dt * 0.56;
+    flow = (flow + step) % 3;
+    if (online) {
+      gapStart = reducedMotion ? 3 : Math.min(3, gapStart + step);
+      gapEnd = Math.min(3, gapEnd + step);
+    } else {
+      if (gapStart !== BLOCKED_AT) {
+        if (gapStart >= 3) gapEnd = BLOCKED_AT;
+        gapStart = BLOCKED_AT;
+      }
+      gapEnd = reducedMotion ? 3 : Math.min(3, gapEnd + step);
+    }
     packets.forEach((packet) => {
-      const p = (flow + packet.offset) % 3;
+      const q = (flow + packet.offset) % 3;
+      const p = 3 - q;
       const hop = Math.min(2, Math.floor(p));
-      packet.mesh.visible = p < limit;
+      const blocked = !online && q < gapStart;
+      packet.mesh.visible = q < gapStart || q > gapEnd;
       packet.mesh.position.copy(hops[hop].getPointAt(clamp01(p - hop)));
-      packet.mesh.scale.setScalar(Math.min(clamp01((limit - p) / 0.14), clamp01(p / 0.1)) + 0.001);
-      packet.material.color.copy(palette.accent).lerp(palette.down, online ? 0 : clamp01(p - 0.9));
+      const ends = Math.min(clamp01(q / 0.1), clamp01(p / 0.1));
+      packet.mesh.scale.setScalar(Math.min(ends, blocked ? clamp01((gapStart - q) / 0.14) : 1) + 0.001);
+      packet.material.color.copy(palette.accent).lerp(palette.down, blocked ? clamp01(q / 0.4) : 0);
     });
 
     // One alert at a time travels the same path, so it can only leave when online

@@ -1,50 +1,64 @@
-import SectionHeading from "./SectionHeading";
 import { container } from "./ui";
 
+const ALERTS = 177;
+
 const RESULTS = [
-  { value: "177", label: "alerts investigated" },
-  { value: "96%", label: "accurate findings" },
+  { value: "96%", label: "of its findings were accurate" },
   { value: "54%", label: "faster investigations" },
-  { value: "~90h", label: "engineer time saved" },
+  { value: "~90 hours", label: "of engineer time saved" },
 ];
 
-// The Zendesk AI alert triage bot, written up like a short incident report
+// The Zendesk AI alert triage bot. The section carries the `dark` class so it
+// reads like the monitor in the hero in both themes.
 const FeaturedWork = () => {
   return (
-    <section id="featured-work" className="py-16 md:py-24 border-t border-line">
+    <section id="featured-work" className="dark border-y border-line bg-bg py-20 text-ink dark:bg-surface md:py-28">
       <div className={container}>
-        <SectionHeading title="Featured work" />
-
-        <article className="rounded-lg border border-line bg-surface">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-8">
-            <h3 className="text-xl sm:text-2xl font-semibold text-ink">AI alert triage bot</h3>
-            <p className="font-mono text-xs text-muted">Zendesk, one-month pilot</p>
-          </header>
-
-          <div className="grid gap-8 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
-            <div className="space-y-4 text-ink/90 leading-relaxed max-w-xl">
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div>
+            <h2 className="text-4xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-5xl md:text-6xl">
+              AI alert triage bot
+            </h2>
+            <div className="mt-6 max-w-[60ch] space-y-4 text-lg leading-relaxed text-ink/85">
               <p>
                 On-call engineers spend a lot of time on the first steps of every
                 alert: pulling context, checking dashboards, and deciding whether
                 it needs a human.
               </p>
               <p>
-                I built a bot that investigates alerts and
-                suggests next steps, so the engineer starts from findings instead
-                of a blank page.
+                At Zendesk, I built a bot that investigates alerts and suggests
+                next steps, so the engineer starts from findings instead of a
+                blank page.
               </p>
             </div>
-
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
-              {RESULTS.map(({ value, label }) => (
-                <div key={label} className="bg-surface p-4 sm:p-5">
-                  <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-accent tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
-        </article>
+
+          <div className="lg:pt-3">
+            <h3 className="font-medium">Results from a one-month pilot</h3>
+            <ul className="mt-4 border-t border-line">
+              {RESULTS.map(({ value, label }) => (
+                <li key={label} className="border-b border-line py-4 text-xl leading-snug text-muted">
+                  <span className="font-semibold text-ink">{value}</span> {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <figure className="mt-14 md:mt-20">
+          <div
+            role="img"
+            aria-label={`${ALERTS} marks, one for each alert the bot investigated`}
+            className="grid grid-cols-[repeat(30,minmax(0,1fr))] gap-x-[3px] gap-y-1.5 md:grid-cols-[repeat(59,minmax(0,1fr))] md:gap-x-1 md:gap-y-2"
+          >
+            {Array.from({ length: ALERTS }, (_, i) => (
+              <span key={i} className="h-6 rounded-[2px] bg-accent md:h-9" />
+            ))}
+          </div>
+          <figcaption className="mt-4 text-muted">
+            <span className="font-medium text-ink">{ALERTS} alerts investigated.</span> Each mark is one alert.
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
