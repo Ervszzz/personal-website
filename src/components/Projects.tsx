@@ -1,170 +1,103 @@
 import SectionHeading from "./SectionHeading";
-import { btnPrimary, btnSecondary, container, tag } from "./ui";
+import { btnPrimary, container, textLink } from "./ui";
 import { blogLink } from "../lib/route";
-import portfolioImage from "../assets/images/projects/portfolio_pic.png";
-import snakeGameImage from "../assets/images/projects/snake_game.png";
-import f1HubImage from "../assets/images/projects/f1pulse.png";
-import codeHunterImage from "../assets/images/projects/code_hunter.png";
+import f1PulseImage from "../assets/images/projects/f1-pulse.webp";
+import codeHunterImage from "../assets/images/projects/code-hunter.webp";
 import homelabImage from "../assets/images/projects/homelab.svg";
 
 interface Project {
-  id: number;
   title: string;
   description: string;
   image: string;
-  imageAlt?: string;
-  tags: string[];
+  imageAlt: string;
+  tools: string[];
   demoLink: string;
-  codeLink?: string;
-  posts?: { label: string; slug: string }[];
-  featured?: boolean;
+  codeLink: string;
 }
 
+const HOMELAB_TOOLS = ["Docker", "Prometheus", "Loki", "Alertmanager", "Grafana", "Telegram Bot API"];
+
+// Screenshots are 1200x750 WebP
 const projects: Project[] = [
   {
-    id: 5,
-    title: "Homelab",
-    description:
-      "A Mac Mini at home that runs my self-hosted projects in Docker, reachable only on my home network. Every project shares one monitoring stack (Prometheus, Loki, Alertmanager and Grafana) and sends its alerts to one Telegram chat. It started with a Starlink monitor that tells real outages apart from firmware update reboots.",
-    image: homelabImage,
-    imageAlt: "Diagram of the homelab: the Starlink monitor, outage logger and other projects on a Mac Mini feed a shared monitoring stack of Prometheus, Loki, Alertmanager and Grafana, which drives dashboards and Telegram alerts",
-    tags: ["docker", "prometheus", "grafana", "loki", "telegram bot api"],
-    demoLink: "#",
-    posts: [
-      { label: "Read the Starlink post", slug: "home-internet-monitoring" },
-      { label: "Read the homelab post", slug: "homelab-overview" },
-    ],
-    featured: true,
-  },
-  {
-    id: 1,
     title: "F1 Pulse",
-    description:
-      "Real-time Formula 1 data interface. Access race telemetry, driver statistics, and circuit analytics.",
-    image: f1HubImage,
-    tags: ["react", "javascript", "tailwindcss", "artificial intelligence"],
+    description: "Formula 1 race results, driver standings and the season calendar on one dashboard.",
+    image: f1PulseImage,
+    imageAlt: "F1 Pulse showing the last race result, the podium, the race calendar and the driver standings",
+    tools: ["React", "JavaScript", "Tailwind CSS", "AI"],
     demoLink: "https://f1pulseapp.vercel.app/",
     codeLink: "https://github.com/Ervszzz/formula1-hub",
   },
   {
-    id: 2,
     title: "Code Hunter",
     description:
-      "A gamified GitHub activity tracker where every commit earns XP and every PR levels you up. Rise from Rank E to National Level — purely through your GitHub activity. Connect your GitHub account, earn XP automatically, and compete on the global leaderboard.",
+      "A game built on your GitHub activity. Commits earn XP, pull requests level you up from Rank E to National Level, and a global leaderboard keeps score.",
     image: codeHunterImage,
-    tags: ["react", "typescript", "tailwindcss"],
+    imageAlt: "Code Hunter home page with its sign-in button and leaderboard totals",
+    tools: ["React", "TypeScript", "Tailwind CSS"],
     demoLink: "https://codehunter-gamma.vercel.app/",
     codeLink: "https://github.com/Ervszzz/codehunter",
   },
-  {
-    id: 3,
-    title: "Portfolio Website",
-    description:
-      "This site: a status-page inspired portfolio built with React, TypeScript, and Tailwind CSS, with light and dark themes. Built with help from AI.",
-    image: portfolioImage,
-    tags: ["react", "typescript", "tailwindcss", "artificial intelligence"],
-    demoLink: "#",
-    codeLink: "https://github.com/Ervszzz/personal-website",
-    featured: false,
-  },
-  {
-    id: 4,
-    title: "Snake Game",
-    description: "The classic snake game built with Python and Turtle Graphics.",
-    image: snakeGameImage,
-    tags: ["python"],
-    demoLink: "#",
-    codeLink: "https://github.com/Ervszzz/python-projects/tree/main/snake_game",
-  },
 ];
 
-// Display labels for project tags
-const TAG_LABELS: Record<string, string> = {
-  react: "React",
-  typescript: "TypeScript",
-  javascript: "JavaScript",
-  python: "Python",
-  tailwindcss: "TailwindCSS",
-  "artificial intelligence": "AI",
-  docker: "Docker",
-  grafana: "Grafana",
-  prometheus: "Prometheus",
-  loki: "Loki",
-  "telegram bot api": "Telegram Bot API",
-  macos: "macOS",
-};
+const external = { target: "_blank", rel: "noopener noreferrer" };
 
 const Projects = () => {
   return (
-    <section id="projects" className="py-16 md:py-24 border-t border-line">
+    <section id="projects" className="border-t border-line py-20 md:py-28">
       <div className={container}>
-        <SectionHeading title="Projects" intro="Things I've built outside of work, from data apps to games." />
+        <SectionHeading title="Projects" intro="Things I've built outside of work." />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* The homelab leads: it's the one in the hero */}
+        <article className="mt-10 grid items-center gap-x-12 gap-y-7 md:mt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <img
+            src={homelabImage}
+            alt="Diagram of the homelab: the Starlink monitor, outage logger and other projects on a Mac Mini feed a shared monitoring stack of Prometheus, Loki, Alertmanager and Grafana, which drives dashboards and Telegram alerts"
+            width={800}
+            height={440}
+            loading="lazy"
+            className="h-auto w-full rounded-lg"
+          />
+          <div>
+            <h3 className="text-3xl font-semibold tracking-[-0.02em] text-ink">Homelab</h3>
+            <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-ink/90">
+              A Mac Mini at home that runs my self-hosted projects in Docker,
+              reachable only on my home network. They share one monitoring stack
+              and send their alerts to one Telegram chat. It started with a
+              Starlink monitor that tells real outages apart from firmware update
+              reboots.
+            </p>
+            <p className="mt-3 text-sm text-muted">{HOMELAB_TOOLS.join(", ")}</p>
+            <a href={blogLink("homelab-overview")} className={`${btnPrimary} mt-6`}>
+              Read how it's set up
+            </a>
+          </div>
+        </article>
+
+        <div className="mt-16 grid gap-x-10 gap-y-14 md:mt-24 md:grid-cols-2">
           {projects.map((project) => (
-            <article
-              key={project.id}
-              className={`flex flex-col overflow-hidden rounded-lg border border-line bg-surface ${
-                project.featured ? "md:col-span-2 lg:col-span-3 lg:flex-row" : ""
-              }`}
-            >
-              <div className={`overflow-hidden border-b border-line ${project.featured ? "lg:w-3/5 lg:border-b-0 lg:border-r" : ""}`}>
-                <img
-                  src={project.image}
-                  alt={project.imageAlt ?? `Screenshot of ${project.title}`}
-                  className={`w-full ${project.featured ? "aspect-[20/11] lg:aspect-auto lg:h-full object-contain bg-[#0D1418]" : "h-48 object-cover"}`}
-                />
-              </div>
-              <div className={`flex flex-1 flex-col p-5 sm:p-6 ${project.featured ? "lg:p-8 lg:justify-center" : ""}`}>
-                {project.featured && (
-                  <p className="mb-2 inline-flex items-center gap-1.5 text-sm text-warn">
-                    <span className="h-1.5 w-1.5 rounded-full bg-warn" aria-hidden="true" />
-                    Featured
-                  </p>
-                )}
-                <h3 className={`font-semibold tracking-tight text-ink mb-2 ${project.featured ? "text-2xl md:text-3xl" : "text-xl"}`}>
-                  {project.title}
-                </h3>
-                <p className="text-ink/80 leading-relaxed mb-5">{project.description}</p>
-                <ul className="flex flex-wrap gap-1.5 mb-6" aria-label="Technologies">
-                  {project.tags.map((t) => (
-                    <li key={t} className={tag}>
-                      {TAG_LABELS[t] ?? t}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto flex flex-wrap gap-2.5">
-                  {project.demoLink !== "#" && (
-                    <a href={project.demoLink} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} text-sm px-4 py-2`}>
-                      Open live demo
-                    </a>
-                  )}
-                  {project.codeLink && (
-                    <a href={project.codeLink} target="_blank" rel="noopener noreferrer" className={`${btnSecondary} text-sm px-4 py-2`}>
-                      View code
-                    </a>
-                  )}
-                  {project.posts?.map((post, i) => (
-                    <a
-                      key={post.slug}
-                      href={blogLink(post.slug)}
-                      className={`${i === 0 && project.demoLink === "#" ? btnPrimary : btnSecondary} text-sm px-4 py-2`}
-                    >
-                      {post.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
+            <article key={project.title}>
+              <img
+                src={project.image}
+                alt={project.imageAlt}
+                width={1200}
+                height={750}
+                loading="lazy"
+                className="h-auto w-full rounded-lg border border-line"
+              />
+              <h3 className="mt-5 text-2xl font-semibold tracking-tight text-ink">{project.title}</h3>
+              <p className="mt-2 max-w-[60ch] leading-relaxed text-ink/90">{project.description}</p>
+              <p className="mt-2 text-sm text-muted">{project.tools.join(", ")}</p>
+              <p className="mt-2 flex flex-wrap gap-x-6">
+                <a href={project.demoLink} {...external} className={`${textLink} inline-flex min-h-11 items-center`}>
+                  Open {project.title}
+                </a>
+                <a href={project.codeLink} {...external} className={`${textLink} inline-flex min-h-11 items-center`}>
+                  View code<span className="sr-only"> for {project.title}</span>
+                </a>
+              </p>
             </article>
           ))}
-
-          {/* More projects placeholder */}
-          <div className="flex flex-col justify-center rounded-lg border border-dashed border-line p-6 min-h-[220px]">
-            <h3 className="text-xl font-semibold tracking-tight text-ink mb-2">More projects in progress</h3>
-            <p className="text-muted leading-relaxed">
-              I'm building a few new things and will add them here when they're ready.
-            </p>
-          </div>
         </div>
       </div>
     </section>

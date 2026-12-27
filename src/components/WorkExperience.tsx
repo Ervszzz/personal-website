@@ -1,13 +1,12 @@
-import { useState } from "react";
+import Disclosure from "./Disclosure";
 import SectionHeading from "./SectionHeading";
-import { container, listClass, tag } from "./ui";
+import { container, listClass, split } from "./ui";
 
 interface Experience {
   id: number;
   title: string;
   company: string;
   period: string;
-  current?: boolean;
   highlights: string[];
   details?: React.ReactNode;
   technologies: string[];
@@ -19,19 +18,14 @@ const experiences: Experience[] = [
     title: "Software Engineer II – Site Reliability Engineer",
     company: "Zendesk",
     period: "May 2025 – Present",
-    current: true,
     highlights: [
-      "Built an AI alert triage bot that investigates alerts and suggests next steps: 177 alerts in a one-month pilot, 96% accurate findings, and 54% faster investigations (approximately 90 hours saved).",
+      "Built the AI alert triage bot above, which investigates alerts and suggests next steps.",
       "Resolve 10+ SEV-1 to SEV-4 incidents monthly as an on-call engineer, using incident.io and Datadog.",
+      "Built Claude Code tooling that automates alert and runbook review and onboarding.",
+      "Review deployment PRs and GitHub Actions CI/CD pipelines to keep releases safe.",
+      "Tune Datadog monitors and maintain runbooks to keep alerts accurate and actionable.",
+      "Contribute investigation findings to incident postmortems and root-cause analysis.",
     ],
-    details: (
-      <ul className={listClass}>
-        <li>Built Claude Code tooling that automates alert and runbook review and onboarding.</li>
-        <li>Review deployment PRs and GitHub Actions CI/CD pipelines to keep releases safe.</li>
-        <li>Tune Datadog monitors and maintain runbooks to keep alerts accurate and actionable.</li>
-        <li>Contribute investigation findings to incident postmortems and root-cause analysis.</li>
-      </ul>
-    ),
     technologies: ["Python", "Datadog", "incident.io", "Bash", "GitHub Actions", "AWS", "Kubernetes", "AI", "Jira", "Confluence"],
   },
   {
@@ -46,21 +40,21 @@ const experiences: Experience[] = [
     details: (
       <div className="space-y-4">
         <div>
-          <h4 className="text-ink font-medium mb-2">AI/ML</h4>
+          <h5 className="text-ink font-medium mb-2">AI/ML</h5>
           <ul className={listClass}>
             <li>Labelled data used to train and evaluate AI/ML models.</li>
             <li>Wrote and refined prompts for large language models (prompt engineering) to improve output quality.</li>
           </ul>
         </div>
         <div>
-          <h4 className="text-ink font-medium mb-2">Data engineering</h4>
+          <h5 className="text-ink font-medium mb-2">Data engineering</h5>
           <ul className={listClass}>
             <li>Designed and built the ETL pipelines myself, scheduled with GitHub Actions and Cronicle.</li>
             <li>Replaced manual end-of-period reporting that took 1.5+ hours each day, 2.5+ hours each week and 4+ hours each month; the reports now generate within minutes.</li>
           </ul>
         </div>
         <div>
-          <h4 className="text-ink font-medium mb-2">Documentation and automation</h4>
+          <h5 className="text-ink font-medium mb-2">Documentation and automation</h5>
           <ul className={listClass}>
             <li>Automated recurring operational tasks.</li>
             <li>Documented Python scripts and incident reports in Notion.</li>
@@ -100,81 +94,66 @@ const experiences: Experience[] = [
   },
 ];
 
+const Tools = ({ items }: { items: string[] }) => (
+  <p className="mt-5 max-w-[62ch] text-sm leading-relaxed text-muted">
+    <span className="sr-only">Tools: </span>
+    {items.join(", ")}
+  </p>
+);
+
+const [current, ...earlier] = experiences;
+
 const WorkExperience = () => {
-  const [expanded, setExpanded] = useState<number[]>([]);
-
-  const toggle = (id: number) =>
-    setExpanded((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-
   return (
-    <section id="experience" className="py-16 md:py-24 border-t border-line">
+    <section id="experience" className="py-20 md:py-28">
       <div className={container}>
         <SectionHeading title="Experience" />
 
-        <ol className="border-t border-line">
-          {experiences.map((exp) => {
-            const isOpen = expanded.includes(exp.id);
-            const detailsId = `experience-details-${exp.id}`;
+        {/* Current role, in full */}
+        <article className={`${split} mt-10 md:mt-14`}>
+          <div>
+            <h3 className="text-3xl font-semibold tracking-[-0.02em] text-ink">{current.company}</h3>
+            <p className="mt-2 text-lg leading-snug text-ink/90">{current.title}</p>
+            <p className="mt-3 font-mono text-xs text-muted">{current.period}</p>
+            <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-ok">
+              <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" />
+              Current role
+            </p>
+          </div>
+          <div>
+            <ul className={`${listClass} max-w-[65ch] text-lg leading-relaxed text-ink/90`}>
+              {current.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+            <Tools items={current.technologies} />
+          </div>
+        </article>
 
-            return (
-              <li key={exp.id} className="grid gap-3 border-b border-line py-8 md:grid-cols-[13rem_1fr] md:gap-10">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:block">
-                  <p className="font-mono text-xs leading-6 text-muted">{exp.period}</p>
-                  {exp.current && (
-                    <p className="inline-flex items-center gap-1.5 text-sm text-ok md:mt-2">
-                      <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" />
-                      Current role
-                    </p>
-                  )}
-                </div>
-
-                <div className="max-w-3xl">
-                  <h3 className="text-xl md:text-2xl font-semibold tracking-tight text-ink">{exp.title}</h3>
-                  <p className="mt-0.5 text-accent font-medium">{exp.company}</p>
-
-                  <ul className={`${listClass} mt-4 text-ink/90 leading-relaxed`}>
-                    {exp.highlights.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-
-                  {exp.details && (
-                    <>
-                      <div id={detailsId} hidden={!isOpen} className="mt-4 text-ink/90 leading-relaxed">
-                        {exp.details}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggle(exp.id)}
-                        aria-expanded={isOpen}
-                        aria-controls={detailsId}
-                        className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-ink transition-colors"
-                      >
-                        {isOpen ? "Show less" : "Show more"}
-                        <svg
-                          className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </button>
-                    </>
-                  )}
-
-                  <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
-                    {exp.technologies.map((tech) => (
-                      <li key={tech} className={tag}>
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            );
-          })}
+        <h3 className="mt-16 text-xl font-semibold tracking-tight text-ink md:mt-24">Before Zendesk</h3>
+        <ol className="mt-5 border-t border-line">
+          {earlier.map((exp) => (
+            <li key={exp.id} className={`${split} border-b border-line py-8`}>
+              <div>
+                <h4 className="text-xl font-semibold tracking-tight text-ink">{exp.company}</h4>
+                <p className="mt-1 text-ink/90">{exp.title}</p>
+                <p className="mt-2 font-mono text-xs text-muted">{exp.period}</p>
+              </div>
+              <div>
+                <ul className={`${listClass} max-w-[65ch] leading-relaxed text-ink/90`}>
+                  {exp.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+                <Tools items={exp.technologies} />
+                {exp.details && (
+                  <Disclosure label="More about this role" className="mt-2">
+                    <div className="max-w-[65ch] pb-2 leading-relaxed text-ink/90">{exp.details}</div>
+                  </Disclosure>
+                )}
+              </div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>

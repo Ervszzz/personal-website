@@ -2,6 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fallbacks shown while the web fonts load, scaled to the same width so text
+   doesn't rewrap and push the page down when they arrive. Roboto is for Android. */
+@font-face {
+  font-family: "Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 400 500;
+  size-adjust: 104.5%;
+  ascent-override: 93.8%;
+  descent-override: 24.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 700;
+  size-adjust: 100.2%;
+  ascent-override: 97.8%;
+  descent-override: 25.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Sans Fallback Android";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 400 500;
+  size-adjust: 105.2%;
+  ascent-override: 93.2%;
+  descent-override: 24.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Sans Fallback Android";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-weight: 600 700;
+  size-adjust: 106.7%;
+  ascent-override: 91.8%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Mono Fallback";
+  src: local("Menlo-Regular"), local("Consolas"), local("Courier New"), local("Roboto Mono");
+  font-weight: 400 500;
+  size-adjust: 116.4%;
+  ascent-override: 85.9%;
+  descent-override: 17.2%;
+  line-gap-override: 0%;
+}
+
 /* Theme tokens (RGB channels). Light is the default; .dark on <html> switches. */
 :root {
   --c-bg: 245 247 248;
@@ -11,8 +59,9 @@
   --c-line: 217 224 229;
   --c-accent: 11 122 117;
   --c-accent-ink: 255 255 255;
-  --c-ok: 31 140 78;
-  --c-warn: 178 106 0;
+  --c-ok: 24 120 66;
+  --c-warn: 150 88 0;
+  --c-down: 192 45 45;
   color-scheme: light;
 }
 
@@ -26,19 +75,19 @@
   --c-accent-ink: 13 20 24;
   --c-ok: 62 207 142;
   --c-warn: 242 179 61;
+  --c-down: 248 113 113;
   color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem; /* Fixed header height */
+  scroll-padding-top: 4rem; /* Fixed header height */
 }
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
-  font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  font-family: "Schibsted Grotesk", "Sans Fallback", "Sans Fallback Android", system-ui, sans-serif;
   line-height: 1.6;
   background-color: rgb(var(--c-bg));
   color: rgb(var(--c-ink));
@@ -55,6 +104,19 @@ body {
   transition-duration: 0.2s;
 }
 
+/* Avoid a single word on the last line */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
 :focus-visible {
   outline: 2px solid rgb(var(--c-accent));
   outline-offset: 3px;
@@ -62,19 +124,6 @@ body {
 
 ::selection {
   background-color: rgb(var(--c-accent) / 0.25);
-}
-
-section {
-  scroll-margin-top: 5rem;
-}
-
-/* Scroll reveal: a quiet fade, no movement */
-.scroll-reveal {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.scroll-visible {
-  opacity: 1;
 }
 
 /* Career uptime bars fill in left to right, once */
@@ -90,10 +139,6 @@ section {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .scroll-reveal {
-    opacity: 1;
-    transition: none;
   }
   .uptime-bar {
     animation: none;
@@ -157,7 +202,7 @@ section {
   color: rgb(var(--c-accent));
 }
 .post-body code {
-  font-family: "Martian Mono", ui-monospace, monospace;
+  font-family: "Martian Mono", "Mono Fallback", ui-monospace, monospace;
   font-size: 0.8em;
   padding: 0.1em 0.35em;
   border-radius: 4px;

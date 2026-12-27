@@ -10,7 +10,7 @@ const ThemeToggle = () => {
       onClick={toggleTheme}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line text-muted hover:text-ink hover:border-ink/40 transition-colors"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line text-muted hover:text-ink hover:border-ink/40 transition-colors"
     >
       {theme === "dark" ? (
         // Sun: switch to light

@@ -1,12 +1,11 @@
+import { useEffect } from "react";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import FeaturedWork from "./components/FeaturedWork";
 import WorkExperience from "./components/WorkExperience";
-import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import BlogSection from "./components/BlogSection";
-import Education from "./components/Education";
 import Testimonials from "./components/Testimonials";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
@@ -18,20 +17,30 @@ import { getRoute } from "./lib/route";
 function App() {
   const route = getRoute();
 
+  // The browser looks for #section before React has rendered it, so go there now
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
   return (
     <div className="min-h-screen bg-bg text-ink">
+      <a
+        href="#main"
+        className="fixed left-4 top-2 z-[60] -translate-y-20 rounded-md bg-accent px-4 py-3 font-medium text-accent-ink focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <Header route={route} />
-      <main className="pt-16">
+      <main id="main" tabIndex={-1} className="pt-16 focus:outline-none">
         {route.page === "home" && (
           <>
             <Hero />
-            <About />
             <FeaturedWork />
             <WorkExperience />
-            <Skills />
             <Projects />
             <BlogSection />
-            <Education />
+            <About />
             <Testimonials />
             <Contact />
           </>

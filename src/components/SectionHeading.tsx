@@ -1,19 +1,16 @@
-import { useScrollReveal } from "../hooks/useScrollReveal";
-
 interface SectionHeadingProps {
   title: string;
   intro?: string;
+  className?: string;
 }
 
-const SectionHeading = ({ title, intro }: SectionHeadingProps) => {
-  const ref = useScrollReveal<HTMLDivElement>();
-
-  return (
-    <div ref={ref} className="scroll-reveal mb-10 md:mb-12 max-w-2xl">
-      <h2 className="text-3xl md:text-[2.5rem] font-semibold tracking-tight text-ink leading-tight">{title}</h2>
-      {intro && <p className="mt-3 text-lg text-muted">{intro}</p>}
-    </div>
-  );
-};
+const SectionHeading = ({ title, intro, className = "" }: SectionHeadingProps) => (
+  <div className={`max-w-2xl ${className}`}>
+    <h2 className="text-3xl md:text-[2.75rem] font-semibold tracking-[-0.025em] text-ink leading-[1.1]">
+      {title}
+    </h2>
+    {intro && <p className="mt-4 text-lg leading-relaxed text-muted">{intro}</p>}
+  </div>
+);
 
 export default SectionHeading;

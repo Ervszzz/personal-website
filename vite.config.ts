@@ -18,6 +18,7 @@ function withMeta(html: string, { title, description, url, type }: { title: stri
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
     .replace(/(<meta name="description"\s+content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
     .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${t}$2`)
     .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${d}$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
@@ -49,10 +50,12 @@ const blogPages = (): Plugin => ({
       })
     );
 
+    const urls = [SITE_URL, `${SITE_URL}blog/`];
     const files = fs.existsSync(BLOG_DIR) ? fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md")) : [];
     for (const file of files) {
       const { meta } = parseFrontmatter(fs.readFileSync(resolve(BLOG_DIR, file), "utf8"));
       const slug = slugFromPath(file);
+      urls.push(`${SITE_URL}blog/${slug}/`);
       write(
         resolve("dist", "blog", slug),
         withMeta(shell, {
@@ -63,7 +66,12 @@ const blogPages = (): Plugin => ({
         })
       );
     }
-    console.log(`Wrote blog pages for ${files.length} post(s)`);
+    const entries = urls.map((url) => `  <url><loc>${url}</loc></url>`).join("\n");
+    fs.writeFileSync(
+      resolve("dist", "sitemap.xml"),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
+    );
+    console.log(`Wrote the sitemap and blog pages for ${files.length} post(s)`);
   },
 });
 
@@ -93,5 +101,6 @@ export default defineConfig({
     assetsDir: "assets",
     emptyOutDir: true,
     sourcemap: false,
+    chunkSizeWarningLimit: 600, // Three.js, in its own chunk that loads on demand
   },
 });
